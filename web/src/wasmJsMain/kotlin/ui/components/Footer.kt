@@ -18,8 +18,22 @@ import androidx.compose.ui.text.style.TextDecoration
 import ui.navigation.Screen
 import ui.theme.PassionTheme
 
-private val LegalItems =
-    listOf(Screen.Terms, Screen.Privacy, Screen.Returns, Screen.Help, Screen.Contact)
+/**
+ * Los destinos del pie.
+ *
+ * No todos son legales: «Ayuda», «Contacto» y «Showrooms» están aquí porque es donde
+ * se busca lo que no cabe en la barra. Showrooms, además, es la única entrada fija que
+ * tiene: su otro acceso es el banner de la portada, y ese solo aparece con la bandera
+ * encendida.
+ */
+private val FooterItems = listOf(
+    Screen.Showrooms,
+    Screen.Terms,
+    Screen.Privacy,
+    Screen.Returns,
+    Screen.Help,
+    Screen.Contact,
+)
 
 /**
  * Los perfiles de la marca.
@@ -56,7 +70,7 @@ fun Footer(onNavigate: (Screen) -> Unit) {
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(PassionTheme.spacing.s5),
         ) {
-            LegalItems.forEach { screen ->
+            FooterItems.forEach { screen ->
                 Text(
                     text = screen.title,
                     color = PassionTheme.semantics.onBackgroundMuted,

@@ -23,9 +23,11 @@ import ui.components.CatalogBanner
 import ui.components.ImageCarousel
 import ui.components.PodcastBlock
 import ui.components.RuletaBanner
+import ui.components.ShowroomsBanner
 import ui.components.prefiereMenosMovimiento
 import ui.theme.PassionTheme
 import viewmodel.GalleryUiState
+import viewmodel.ShowroomsUiState
 
 /**
  * La portada.
@@ -42,6 +44,9 @@ import viewmodel.GalleryUiState
  * @param ruletaVisible la misma bandera `ruleta_visible` que decide si la promoción
  *   existe. Antes ocultaba la entrada de la barra; ahora oculta el botón. Apagarla
  *   sigue siendo lo único que hay que hacer para que la ruleta desaparezca del sitio.
+ * @param showroomsState los puntos de venta en persona. El banner solo sale con la
+ *   bandera `showrooms_visible` encendida **y** con fichas publicadas: llevar a una
+ *   pantalla vacía es peor que no anunciar nada.
  */
 @Composable
 fun HomeScreen(
@@ -49,6 +54,8 @@ fun HomeScreen(
     onExploreCatalog: () -> Unit,
     ruletaVisible: Boolean = false,
     onOpenWheel: () -> Unit = {},
+    showroomsState: ShowroomsUiState = ShowroomsUiState(),
+    onOpenShowrooms: () -> Unit = {},
 ) {
     val semantics = PassionTheme.semantics
 
@@ -82,6 +89,17 @@ fun HomeScreen(
                 // preferencia de menos movimiento existe para evitar.
                 spinEnabled = !remember { prefiereMenosMovimiento() },
                 hubImageUrl = MediaConfig.ruletaHubUrl,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        // Y debajo, dónde vernos en persona: después de la tienda y de la promoción,
+        // porque es la alternativa a comprar en línea, no el camino principal.
+        if (showroomsState.mostrarBanner) {
+            Spacer(Modifier.height(PassionTheme.spacing.s8))
+            ShowroomsBanner(
+                showrooms = showroomsState.showrooms,
+                onClick = onOpenShowrooms,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

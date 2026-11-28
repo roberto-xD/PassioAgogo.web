@@ -36,6 +36,9 @@ object SupabaseConfig {
     const val EVENTS_TABLE: String = "events"
     const val SITE_SETTINGS_TABLE: String = "site_settings"
 
+    /** Showrooms: puntos de venta de terceros (56_showrooms.sql). */
+    const val SHOWROOMS_TABLE: String = "showrooms"
+
     /** Ruleta de descuentos (24_wheel.sql). */
     const val WHEEL_PRIZES_TABLE: String = "wheel_prizes"
 
@@ -54,6 +57,9 @@ object SupabaseConfig {
 
     /** Interruptor del widget flotante de eventos, en `site_settings`. */
     const val SETTING_EVENTS_WIDGET: String = "widget_eventos_visible"
+
+    /** Interruptor del banner de showrooms de la portada, en `site_settings`. */
+    const val SETTING_SHOWROOMS: String = "showrooms_visible"
 
     /** Solicitudes de compra (23_order_requests.sql / 24_cliente_solicitudes.sql). */
     const val ORDER_REQUESTS_TABLE: String = "order_requests"

@@ -40,6 +40,7 @@ import network.OrdersRepository
 import network.EventsRepository
 import network.GalleryRepository
 import network.GuidesRepository
+import network.ShowroomsRepository
 import network.WheelRepository
 import ui.CatalogScreen
 import ui.components.FloatingEventsWidget
@@ -70,6 +71,7 @@ import ui.screens.PestanaNosotros
 import ui.screens.CartScreen
 import ui.screens.PrivacyScreen
 import ui.screens.SectionProductScreen
+import ui.screens.ShowroomsScreen
 import ui.screens.TermsScreen
 import ui.screens.ThankYouScreen
 import ui.screens.VideoScreen
@@ -83,6 +85,7 @@ import viewmodel.ContactViewModel
 import viewmodel.EventsViewModel
 import viewmodel.GalleryViewModel
 import viewmodel.GuidesViewModel
+import viewmodel.ShowroomsViewModel
 import viewmodel.ThankYouViewModel
 import viewmodel.WheelViewModel
 
@@ -167,6 +170,10 @@ fun App() {
     val guidesViewModel = remember { GuidesViewModel(GuidesRepository()) }
     LaunchedEffect(Unit) { guidesViewModel.load() }
     val guidesState by guidesViewModel.uiState.collectAsState()
+
+    val showroomsViewModel = remember { ShowroomsViewModel(ShowroomsRepository()) }
+    LaunchedEffect(Unit) { showroomsViewModel.load() }
+    val showroomsState by showroomsViewModel.uiState.collectAsState()
 
     val wheelViewModel = remember { WheelViewModel(WheelRepository()) }
     LaunchedEffect(Unit) { wheelViewModel.load() }
@@ -397,6 +404,8 @@ fun App() {
                             onExploreCatalog = { navigate(Screen.Catalog) },
                             ruletaVisible = wheelState.visible,
                             onOpenWheel = { navigate(Screen.Wheel) },
+                            showroomsState = showroomsState,
+                            onOpenShowrooms = { navigate(Screen.Showrooms) },
                         )
                         // Misma pantalla para el catálogo general y para una sección: lo
                         // único que cambia es el ámbito, que ya resolvió el ViewModel.
@@ -468,6 +477,10 @@ fun App() {
                         } else {
                             EventsScreen(state = eventsState, onOpenEvent = openEvent)
                         }
+                        Screen.Showrooms -> ShowroomsScreen(
+                            state = showroomsState,
+                            onGoToCatalog = { navigate(Screen.Catalog) },
+                        )
                         Screen.Care -> CareScreen(state = guidesState)
                         Screen.Wheel -> WheelScreen(
                             state = wheelState,

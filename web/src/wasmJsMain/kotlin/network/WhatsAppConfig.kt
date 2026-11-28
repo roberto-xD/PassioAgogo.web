@@ -85,6 +85,24 @@ object WhatsAppConfig {
     fun enlaceParaPremio(rotulo: String, codigo: String): String =
         enlace("Gane $rotulo en la ruleta. Mi codigo es $codigo")
 
+    /**
+     * Duda sobre un showroom, al número que atienda ese espacio.
+     *
+     * Es el único enlace que no va forzosamente a [NUMERO]: un showroom es un negocio
+     * ajeno y, cuando tiene su propio contacto, quien sabe si algo está en el mostrador
+     * hoy es quien está detrás de él. El nombre va dentro del mensaje porque sin él la
+     * conversación empieza con «¿cuál de los dos?».
+     */
+    fun enlaceParaShowroom(nombre: String, numero: String = NUMERO): String {
+        val destino = numero.takeIf { it.isNotBlank() && it.all(Char::isDigit) } ?: NUMERO
+        val mensaje = if (nombre.isBlank()) {
+            "Hola, tengo una duda sobre uno de sus showrooms"
+        } else {
+            "Hola, tengo una duda sobre el showroom de $nombre"
+        }
+        return "https://wa.me/$destino?text=${encodeUriComponent(mensaje)}"
+    }
+
     private fun enlace(mensaje: String): String =
         "https://wa.me/$NUMERO?text=${encodeUriComponent(mensaje)}"
 }

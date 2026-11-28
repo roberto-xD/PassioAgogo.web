@@ -8,6 +8,14 @@ enum class Screen(val route: String, val title: String) {
     Video("video", "Video"),
     Podcast("podcast", "Podcast"),
     Events("eventos", "Eventos"),
+    /**
+     * Dónde se puede comprar en persona.
+     *
+     * Son espacios de terceros, no sucursales. Se llega desde el banner de la portada y
+     * desde el pie; no ocupa sitio en la barra, que es justo de donde acabamos de sacar
+     * cuatro entradas.
+     */
+    Showrooms("showrooms", "Showrooms"),
     /** Catálogo acotado a una categoría con pantalla propia: `#/seccion/<slug>`. */
     Section("seccion", "Sección"),
     Care("uso-y-cuidados", "Uso y cuidados"),
