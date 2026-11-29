@@ -374,10 +374,10 @@ private fun MapaIlustrado(
             // Se pintan los dos aunque solo haya un showroom: el dibujo pierde el
             // equilibrio con un alfiler suelto. El segundo se queda sin rótulo, que es
             // menos raro que inventarle uno.
+            // El nombre del sitio, que es lo que lo identifica. La zona solo si no
+            // hubiera nombre, que no debería pasar: la columna no admite nulos.
             val item = showrooms.getOrNull(indice)
-            val rotulo = if (item == null) "" else {
-                rotuloCorto(item).ifBlank { "Showroom ${indice + 1}" }
-            }
+            val rotulo = item?.nombre?.ifBlank { item.zona }.orEmpty()
             Alfiler(
                 rotulo = rotulo,
                 color = if (indice == 0) BannerColors.Pink else PassionColors.Purple600,
@@ -394,12 +394,6 @@ private fun MapaIlustrado(
  * final, así que 0 es el centro.
  */
 private val Posiciones = listOf(-0.45f to -0.55f, 0.30f to 0.15f)
-
-/** Dieciocho caracteres caben en la píldora; más allá, el número ordinal dice más. */
-private fun rotuloCorto(item: ShowroomItem): String {
-    val base = item.zona.ifBlank { item.nombre }
-    return if (base.length <= 18) base else ""
-}
 
 @Composable
 private fun Alfiler(
@@ -445,6 +439,11 @@ private fun Alfiler(
                 ),
                 modifier = Modifier
                     .offset(y = (-4).dp)
+                    // Tope de ancho en lugar de un corte por número de caracteres: un
+                    // nombre largo se recorta con puntos suspensivos y sigue diciendo
+                    // de qué sitio hablamos. Contando letras, lo que pasaba es que
+                    // desaparecía entero y en su lugar salía «Showroom 1».
+                    .widthIn(max = 160.dp * escala)
                     .clip(RoundedCornerShape(percent = 50))
                     .background(BannerColors.White)
                     .padding(horizontal = 10.dp * escala, vertical = 5.dp * escala),
