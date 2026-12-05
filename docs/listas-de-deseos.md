@@ -4,8 +4,7 @@ Estado: **en definición**. Nada de esto está implementado todavía.
 Última revisión: 5 de diciembre de 2026.
 
 Las listas son un **formato aparte**, no una variante de la solicitud de compra. Reglas
-propias, términos propios, pantalla propia y un interruptor para apagarlo entero. Lo que
-sigue recoge lo decidido, lo que queda abierto y el plan por etapas.
+propias, términos propios, pantalla propia y un interruptor para apagarlo entero.
 
 ---
 
@@ -14,40 +13,36 @@ sigue recoge lo decidido, lo que queda abierto y el plan por etapas.
 | Tema | Decisión |
 |---|---|
 | Código postal | La lista guarda el CP **en claro**, para cotizar en el servidor. Se actualiza solo cuando cambia la dirección cifrada. Se informa en los términos de la lista. |
-| Envío gratis | Umbral de **$1,000** exclusivo del formato de listas, como incentivo. El general sigue en $1,500. |
-| Envío de lista de evento | **Siempre gratis.** Desaparece el problema de a quién cobrarle al vencer. |
-| Envío agrupado | Base nueva y propia, con los pagos acumulándose contra un grupo y la orden cerrándose desde la app de control. |
+| Dónde vive el dinero | `order_requests`, con tres columnas nuevas. Tablas propias solo para el dominio de listas. Ver §2. |
+| Envío, lista de evento | **Siempre gratis.** |
+| Envío, personal y de socio | Lo paga quien compra; gratis a partir de **$1,000** en esa compra. Umbral exclusivo del formato: el general de la tienda sigue en $1,500. |
+| Envío agrupado | Tablas propias, con los pagos acumulándose contra un grupo y la orden cerrándose desde la app de control. |
 | Después de entregado | Es **devolución**, con la política general: retracto mientras siga sellado, exclusión por higiene al abrirse. |
-| Fecha tope de lista de evento | **60 días.** Muy por dentro de los 180 días en que Mercado Pago admite reembolso. |
-| Regalo por cada $1,000 | Solo lista de evento. Se evalúa **al vencer**, sobre los pagos realmente cobrados. Viaja en el mismo paquete. Quien cancela antes del envío no cuenta para el umbral. Enviado ya no se puede cancelar y el regalo se otorga. Una devolución posterior no lo recupera: costo hundido, presupuestado. |
+| Fecha tope de lista de evento | **60 días.** Muy por dentro de los 180 en que Mercado Pago admite reembolso. |
+| Regalo por cada $1,000 | Solo lista de evento. Se evalúa **al vencer**, sobre lo realmente cobrado. Viaja en el mismo paquete. Quien cancela antes del envío no cuenta para el umbral. Enviado ya no se cancela y el regalo se otorga. Una devolución posterior no lo recupera: costo hundido, presupuestado. |
+| Piezas por producto | Personal: **una variante y una pieza**; no se puede pedir dos tallas del mismo. Evento: hasta 5 piezas por variante. |
+| Topes de productos | Personal 20, evento 50, socio sin tope. |
 | Cupones | **No.** Las promociones del catálogo **sí** se respetan. |
 | Dónde se compra | Entero desde la pantalla de la lista. No se mezcla con el carrito. |
+| Cuenta para comprar | **Obligatoria.** |
+| Anónimo | Se puede regalar en anónimo, pero con cuenta. |
+| Entrega | Se marca **a mano** desde la app de control. Es lo que destapa el regalo en el historial de A. |
 | Id público | Autogenerado, salvo la lista de socio, que elige el suyo. |
 | Consentimiento | Casilla expresa al crear la lista. |
-| Interruptor | Bandera en `site_settings`, como la ruleta y los eventos. |
+| Interruptor | Bandera en `site_settings`, como la ruleta y los eventos. Esconde las entradas y cierra las compras nuevas; **no** toca lo que esté en vuelo. Apagarlo nunca deja un paquete sin salir. |
 
 ---
 
-## 2. La decisión que falta: dónde vive el dinero
+## 2. Dónde vive el dinero
 
-Quieres el formato lo más separado posible. Estoy de acuerdo con la separación, pero hay
-una línea donde separar cuesta caro, y es el cobro.
+El formato va separado, pero hay una línea donde separar sale caro: el cobro.
 
-Hoy, sobre `order_requests`, ya funcionan y están probados:
+Sobre `order_requests` ya funcionan y están probados el webhook de pago —que es quien
+verifica la firma—, `reembolsar`, `fn_pagos_admin` y `fn_envios_admin`, de las que vive la
+app de control, `fn_cancelar_solicitud` con sus tres respuestas, el historial y el acuse.
+Duplicar eso son cinco superficies nuevas por donde el dinero puede irse mal.
 
-- `pago-webhook`, que es quien escribe que un pago entró, **verificando la firma**;
-- `reembolsar`, que devuelve el dinero por Mercado Pago;
-- `fn_pagos_admin` y `fn_envios_admin`, de las que vive la app de control;
-- `fn_cancelar_solicitud`, con sus tres respuestas según en qué punto esté el pedido;
-- el historial del cliente y el acuse de «gracias».
-
-Duplicar eso para las listas son cinco superficies nuevas por donde el dinero puede
-irse mal, y la peor de todas es el webhook: si se escribe dos veces, se escribe dos
-veces mal.
-
-**Lo que recomiendo.** Tablas nuevas para todo lo que es *lista* —las listas, sus
-artículos, las reservas, los grupos de envío— y `order_requests` sigue siendo dueña
-**del cobro y del envío**, con tres columnas nuevas:
+Así queda:
 
 ```
 origen         'tienda' | 'lista'      de dónde salió
@@ -55,69 +50,50 @@ lista_id       uuid, nulo si es tienda
 grupo_envio_id uuid, nulo hasta que se agrupa
 ```
 
-Las reglas que cambian se bifurcan por `origen`, y las que no cambian no se tocan. La
-pantalla, el ViewModel y el estado de compra sí son nuevos y no comparten nada con el
-carrito: la separación que pides queda donde importa —las reglas y lo que ve la gente—
-sin partir en dos la vía por la que entra el dinero.
-
-La alternativa, tabla de pagos propia para listas, es más limpia de leer y bastante más
-peligrosa de operar. Si la prefieres la hago, pero quiero que la elijas sabiendo eso.
-
-> **Pregunta A.** ¿`order_requests` con `origen`, o tabla de pagos aparte?
+Tablas nuevas para el dominio de listas —listas, artículos, reservas, grupos de envío—.
+Las reglas que cambian se bifurcan por `origen`; las que no, no se tocan. La pantalla y el
+estado de compra son nuevos y no comparten nada con el carrito.
 
 ---
 
-## 3. Preguntas abiertas
+## 3. El mínimo para despachar una lista de evento · **abierto**
 
-**B · El envío gratis, ¿siempre o con umbral?** Dijiste dos cosas que conviven mal:
-el umbral de $1,000 es el incentivo del formato, y el envío siempre es gratis. Lo leo
-así, dime si es correcto:
+El mecanismo es fácil: un `monto_minimo_despacho` en la configuración del formato, y al
+vencer se suma lo realmente cobrado. El final no es fácil, porque solo hay tres y los tres
+ya los descartamos o duelen:
 
-- **Lista de evento:** siempre gratis. Sale un solo paquete al vencer, así que el costo
-  se reparte entre todo lo que se compró.
-- **Lista personal y de socio:** el envío lo paga quien compra, y es gratis a partir de
-  $1,000 en esa compra.
+- **A paga el envío.** Es el bloqueo que acabamos de quitar: no hay forma de cobrarle
+  después, haría falta un flujo nuevo, y llega en el peor momento, cuando ya tiene
+  regalos pagados esperando.
+- **A recoge en persona.** Solo sirve en Perisur, San Lázaro o Roma Sur. Para alguien de
+  Monterrey no es salida.
+- **El paquete espera.** Inaceptable: N ya pagó y A ya sabe que tiene regalos.
 
-Si fuera «siempre gratis» también en las indefinidas, el umbral de $1,000 no pintaría
-nada, y cada regalo de $150 saldría con un envío a nuestra costa.
+Dicho de otro modo: **cualquier mínimo vuelve a abrir la pregunta de quién paga.** La
+decisión real no es el número, es si el envío se absorbe o se cobra.
 
-**C · «Máximo una variante por lista»** en la personal: ¿una sola pieza por producto, es
-decir, que no puedas pedir dos tallas del mismo? ¿O algo distinto?
+**Recomendación:** envío siempre gratis, y construir la perilla con el mínimo **en cero**.
+Se puede encender después sin migración, el grupo guarda el costo real de la guía para que
+la app de control enseñe cuánto costó y cuánto se cobró cada lista, y en dos o tres meses
+hay datos para decidir en vez de un número inventado hoy. Una lista de evento que cierra
+en $150 es una lista fallida y son pocas; lo que no está acotado es el daño de pedirle
+dinero a quien ya recibió regalos, o de retenérselos.
 
-**D · ¿Puede comprar quien no tiene cuenta?** Pedir registro para regalar cuesta ventas;
-sin cuenta no hay historial ni forma de cancelar. Recomiendo exigir cuenta en la primera
-versión y revisarlo con datos.
-
-**E · ¿Cómo sabemos que ya se entregó**, que es cuando aparece en el historial de A? Hoy
-no registramos la entrega. ¿Lo marca administración a mano en la app de control, o lo
-damos por bueno al generar la guía?
-
-**F · ¿Se puede regalar en anónimo?** El historial de A diría «Regalo de» con el nombre
-que N escribió al pagar.
-
-**G · Socio:** doy por hecho que «visible solo para ciertos usuarios» quiere decir que
-solo ciertos usuarios pueden **tener** una lista de socio, y que la lista en sí es pública
-como las demás. ¿Correcto? Y como el correo cambia, propongo resolverlo a id de usuario
-la primera vez que entra, como una invitación.
-
-**H · El interruptor, ¿qué apaga exactamente?** Mi propuesta: esconde las entradas y
-cierra las compras nuevas, pero **no** toca lo que ya está en vuelo —pagos cobrados,
-envíos pendientes, devoluciones—. Apagarlo nunca debe dejar un paquete sin salir.
-
-**I · Caso feo:** una lista de evento donde solo se compró un artículo de $150. Sale un
-paquete con envío gratis y el envío se come el margen. ¿Lo absorbemos, o pedimos un
-mínimo para que la lista despache?
+Dos apuntes: aunque el envío sea gratis, la lista de evento **se cotiza igual** al vencer,
+porque hace falta para generar la guía y para saber qué costó. Y para que ese costo sea
+real hace falta `ENVIA_CARRIERS`, que sigue pendiente de antes.
 
 ---
 
 ## 4. Decidido por omisión
 
-Salvo que digas lo contrario:
-
 - Id público con el alfabeto de `codigo_pedido` (`CDFGHJKMNPQRTVWXYZ34679`: sin vocales,
   sin caracteres que se confundan al dictarse), **6 caracteres**. 23⁶ ≈ 148 millones.
 - Id de socio: minúsculas, números y guiones, de 5 a 30 caracteres, mismo espacio de
   nombres y con palabras reservadas apartadas.
+- Socio: lo que se otorga es **poder tener** una lista de socio; la lista es pública como
+  las demás. Se concede por correo desde la app de control y se resuelve a id de usuario
+  la primera vez que entra, como una invitación.
 - El precio es el del catálogo **al comprar**, con sus promociones vigentes, no el de
   cuando se agregó a la lista.
 - La compra desde una lista fuerza entrega a domicilio.
@@ -151,7 +127,8 @@ umbral de envío, reserva de piezas, pago y los dos historiales. Aquí se cierra
 por primera vez y es donde hay que probar con calma.
 
 **Etapa 4 · Cancelación y devolución.** N cancela antes de la guía; A pide devolución
-después de entregado.
+después de entregado. Y la marca manual de entrega en la app de control, que es lo que
+destapa el regalo en el historial de A.
 
 **Etapa 5 · Lista de socio.** Alta desde la app de control, id propio, sin tope.
 
